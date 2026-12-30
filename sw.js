@@ -1,45 +1,38 @@
-const CACHE_NAME = 'kleines-pwa-v1';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './styles/variables.css',
-  './styles/base.css',
-  './styles/components.css',
-  './src/main.js',
-  './src/core/state.js',
-  './src/core/router.js',
-  './src/services/firebaseConfig.js',
-  './src/services/storeService.js',
-  './src/data/seedData.js',
-  './src/components/navbar.js',
-  './src/components/checkoutModal.js',
-  './src/components/drawerGrid.js',
-  './src/views/authView.js',
-  './src/views/posView.js',
-  './src/views/locationsView.js',
-  './src/views/debtorsView.js',
-  './src/views/cashView.js',
-  './src/views/ordersView.js'
-];
+const CACHE_NAME = 'kleines-beta-v2';
 
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+// Al instalar, se activa de inmediato sin esperar a cerrar pestañas
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
+// Al activar, borra automáticamente cualquier caché vieja y toma el control
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
     )
   );
   self.clients.claim();
 });
 
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request).then((cached) => cached || fetch(e.request))
+// Network-First: siempre pide lo más nuevo a la red; si no hay red, usa caché
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        const clone = response.clone();
+        caches.open(CACHE_NAME).then((cache) => {
+          cache.put(event.request, clone);
+        });
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
+

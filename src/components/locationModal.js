@@ -1,10 +1,13 @@
 import { state, updateState } from '../core/state.js';
 
 const ZONE_LABELS = {
-  orange: { label: 'Cajón Naranja', color: 'var(--orange)', bg: 'var(--orange-bg)' },
+ orange: { label: 'Cajón Naranja', color: 'var(--orange)', bg: 'var(--orange-bg)' },
   black: { label: 'Cajón Negro', color: '#0F172A', bg: '#E2E8F0' },
-  gaveta2: { label: 'Gaveta 2 (Exclusivo)', color: 'var(--purple)', bg: 'var(--purple-light)' }
+  gaveta2: { label: 'Gaveta 2 (Exclusivo)', color: 'var(--purple)', bg: 'var(--purple-light)' },
+  gaveta3: { label: 'Gaveta 3 (Bodega)', color: '#0F766E', bg: '#CCFBF1' },
+  gaveta4: { label: 'Gaveta 4 (Bodega)', color: '#B45309', bg: '#FEF3C7' }
 };
+
 
 function buildMiniGrid(item) {
   if (item.zone !== 'orange' && item.zone !== 'black') return '';
