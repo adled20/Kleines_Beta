@@ -1,0 +1,25 @@
+:root {
+  --purple: #6200EA;
+  --purple-dark: #4B00B5;
+  --purple-light: #EDE7F6;
+  --orange: #FF6D00;
+  --orange-bg: #FFF3E0;
+  --red: #E53935;
+  --red-bg: #FFEBEE;
+  --green: #00A86B;
+  --green-bg: #E8F5E9;
+  --nequi: #DA0081;
+  --nequi-bg: #FCE4EC;
+
+  --bg: #F4F5F7;
+  --surface: #FFFFFF;
+  --text: #1E293B;
+  --text-muted: #64748B;
+  --border: #E2E8F0;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --header-h: 62px;
+  --tabbar-h: 68px;
+}

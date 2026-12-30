@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#6200EA" />
+  <title>Kleines PWA</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles/variables.css" />
+  <link rel="stylesheet" href="./styles/base.css" />
+  <link rel="stylesheet" href="./styles/components.css" />
+</head>
+<body>
+  <header id="app-header" class="app-header hidden">
+    <div class="header-brand">
+      <div class="mini-logo">🛍️</div>
+      <div>
+        <h1 class="app-title">Kleines PWA</h1>
+        <p id="header-user" class="app-subtitle">Mostrador</p>
+      </div>
+    </div>
+    <span id="network-badge" class="badge badge-online">● Online</span>
+  </header>
+
+  <main id="app-view" class="app-main"></main>
+
+  <nav id="app-navbar" class="tab-bar hidden" aria-label="Navegación principal"></nav>
+
+  <div id="modal-root"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "Kleines PWA",
+  "short_name": "Kleines",
+  "description": "Gestión de tienda, POS, ubicaciones de cajones y cartera offline-first.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#6200EA",
+  "orientation": "portrait"
+}
