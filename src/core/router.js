@@ -5,13 +5,19 @@ import { renderLocationsView } from '../views/locationsView.js';
 import { renderDebtorsView } from '../views/debtorsView.js';
 import { renderCashView } from '../views/cashView.js';
 import { renderOrdersView } from '../views/ordersView.js';
+import { renderProductFormView } from '../views/productFormView.js';
+import { renderStaffView } from '../views/staffView.js';
+
+let lastView = null;
 
 const viewMap = {
   pos: renderPosView,
   locations: renderLocationsView,
   debtors: renderDebtorsView,
   cash: renderCashView,
-  orders: renderOrdersView
+  orders: renderOrdersView,
+  productForm: renderProductFormView,
+  staff: renderStaffView
 };
 
 export function navigateTo(viewName) {
@@ -25,6 +31,7 @@ export function renderApp(container) {
   const headerUser = document.getElementById('header-user');
 
   if (!state.user) {
+    lastView = null;
     document.body.classList.remove('with-chrome');
     header.classList.add('hidden');
     navbar.classList.add('hidden');
@@ -38,5 +45,15 @@ export function renderApp(container) {
   headerUser.textContent = state.user.name || 'Mostrador';
 
   const renderer = viewMap[state.activeView] || renderPosView;
+
+  // Anima SOLO cuando cambias de pantalla (evita parpadeos al filtrar o editar)
+  if (lastView !== state.activeView) {
+    container.classList.remove('view-enter');
+    void container.offsetWidth; // Reinicia la animación una única vez
+    container.classList.add('view-enter');
+    lastView = state.activeView;
+  }
+
   renderer(container, state);
 }
+

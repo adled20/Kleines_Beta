@@ -1,4 +1,5 @@
-import { openLocationModal } from '../components/LocationModal.js';
+import { openLocationModal } from '../components/locationModal.js';
+import { updateState } from '../core/state.js';
 
 const ZONES = [
   { id: 'all', label: 'Todos' },
@@ -33,14 +34,23 @@ export function renderLocationsView(container, state) {
   });
 
   container.innerHTML = `
-    <div class="mb-2">
+    <div class="d-flex gap-2 mb-2">
       <input
         id="loc-search"
         type="search"
         class="form-control rounded-4 shadow-sm"
+        style="min-width: 0;"
         placeholder="Buscar por producto o gaveta..."
         value="${state.locQuery || ''}"
       />
+      <button
+        id="btn-new-product"
+        type="button"
+        class="btn rounded-4 text-white fw-bold text-nowrap px-3 shadow-sm flex-shrink-0"
+        style="background:var(--purple);"
+      >
+        <i class="bi bi-plus-lg"></i> Nuevo
+      </button>
     </div>
 
     <div class="d-flex gap-2 overflow-auto pb-2 mb-2">
@@ -48,7 +58,7 @@ export function renderLocationsView(container, state) {
         (z) => `
           <button
             type="button"
-            class="btn btn-sm rounded-pill fw-bold text-nowrap ${activeZone === z.id ? 'text-white' : 'bg-light text-dark'}"
+            class="btn btn-sm rounded-pill fw-bold text-nowrap flex-shrink-0 ${activeZone === z.id ? 'text-white' : 'bg-light text-dark'}"
             style="${activeZone === z.id ? 'background:var(--purple);' : ''}"
             data-zone="${z.id}"
           >
@@ -68,26 +78,38 @@ export function renderLocationsView(container, state) {
                 const hasBodega = Boolean(it.bodega);
 
                 return `
-                  <button
-                    type="button"
+                  <div
+                    role="button"
+                    tabindex="0"
                     class="card p-3 border-0 shadow-sm text-start w-100 rounded-4"
                     data-open-loc="${it.id}"
                   >
-                    <div class="d-flex justify-content-between align-items-center">
-                      <div>
-                        <div class="fw-bold">${it.name}</div>
-                        <div class="small text-muted">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                      <div class="flex-grow-1" style="min-width: 0;">
+                        <div class="fw-bold text-truncate">${it.name}</div>
+                        <div class="small text-muted text-truncate">
                           <i class="bi bi-geo-alt me-1"></i>${it.zone || 'Sin zona'} · ${coord}
-                          ${
-                            hasBodega
-                              ? `<div class="text-success fw-semibold mt-1"><i class="bi bi-box-seam me-1"></i>También en: ${it.bodega}</div>`
-                              : ''
-                          }
                         </div>
+                        ${
+                          hasBodega
+                            ? `<div class="small text-success fw-semibold mt-1 text-truncate"><i class="bi bi-box-seam me-1"></i>También en: ${it.bodega}</div>`
+                            : ''
+                        }
                       </div>
-                      <span class="badge rounded-pill bg-light text-dark border">${it.stock ?? 0} uds</span>
+                      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                        <span class="badge rounded-pill bg-light text-dark border">${it.stock ?? 0} uds</span>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-light border rounded-circle d-flex align-items-center justify-content-center"
+                          style="width: 32px; height: 32px;"
+                          data-edit-product="${it.id}"
+                          title="Editar producto"
+                        >
+                          <i class="bi bi-pencil"></i>
+                        </button>
+                      </div>
                     </div>
-                  </button>
+                  </div>
                 `;
               })
               .join('')
@@ -105,6 +127,13 @@ export function renderLocationsView(container, state) {
     }
   });
 
+  container.querySelector('#btn-new-product').addEventListener('click', () => {
+    updateState({
+      activeView: 'productForm',
+      editingProductId: null
+    });
+  });
+
   container.querySelectorAll('[data-zone]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.locFilterZone = btn.dataset.zone;
@@ -112,9 +141,19 @@ export function renderLocationsView(container, state) {
     });
   });
 
-  container.querySelectorAll('[data-open-loc]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const item = state.items.find((x) => x.id === btn.dataset.openLoc);
+  container.querySelectorAll('[data-edit-product]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation(); // Evita abrir locationModal al tocar el lápiz
+      updateState({
+        activeView: 'productForm',
+        editingProductId: btn.dataset.editProduct
+      });
+    });
+  });
+
+  container.querySelectorAll('[data-open-loc]').forEach((card) => {
+    card.addEventListener('click', () => {
+      const item = state.items.find((x) => x.id === card.dataset.openLoc);
       if (item) openLocationModal(item);
     });
   });

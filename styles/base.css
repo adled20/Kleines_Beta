@@ -5,6 +5,12 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+html, body {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: var(--bg);
@@ -21,6 +27,7 @@ body.with-chrome {
   display: none !important;
 }
 
+/* Header */
 .app-header {
   position: fixed;
   top: 0;
@@ -33,7 +40,7 @@ body.with-chrome {
   align-items: center;
   justify-content: space-between;
   padding: 0 16px;
-  box-shadow: 0 2px 10px rgba(98, 0, 234, 0.25);
+  box-shadow: 0 2px 12px rgba(98, 0, 234, 0.22);
   z-index: 50;
 }
 
@@ -69,6 +76,7 @@ body.with-chrome {
   font-weight: 700;
   padding: 5px 10px;
   border-radius: 999px;
+  font-variant-numeric: tabular-nums;
 }
 
 .badge-online {
@@ -81,12 +89,16 @@ body.with-chrome {
   color: #92400E;
 }
 
+/* Contenedor principal con entrada suave */
 .app-main {
   max-width: 680px;
   margin: 0 auto;
   padding: 14px;
 }
 
+
+
+/* Barra de navegación inferior */
 .tab-bar {
   position: fixed;
   bottom: 0;
@@ -98,7 +110,7 @@ body.with-chrome {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   z-index: 50;
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.04);
 }
 
 .tab-btn {
@@ -113,12 +125,192 @@ body.with-chrome {
   font-size: 0.7rem;
   font-weight: 700;
   cursor: pointer;
+  user-select: none;
+  transition:
+    color 0.18s ease,
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tab-btn:active {
+  transform: scale(0.92);
 }
 
 .tab-btn.active {
   color: var(--purple);
 }
 
+.tab-btn.active .tab-icon {
+  transform: translateY(-1px) scale(1.06);
+}
+
 .tab-icon {
   font-size: 1.25rem;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Micro-interacciones táctiles para botones y tarjetas */
+.btn,
+[role="button"],
+.card[data-open-loc] {
+  user-select: none;
+  transition:
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease,
+    box-shadow 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.btn:active,
+[role="button"]:active,
+.card[data-open-loc]:active {
+  transform: scale(0.97);
+}
+
+.btn.rounded-circle:active {
+  transform: scale(0.91);
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  transform: none;
+}
+
+/* Tarjetas e inputs más limpios */
+.card {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.045) !important;
+  border: 1px solid rgba(0, 0, 0, 0.04) !important;
+}
+
+.form-control,
+.form-select {
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(98, 0, 234, 0.14);
+}
+
+/* Scroll horizontal limpio en filtros de zonas */
+.overflow-auto {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.overflow-auto::-webkit-scrollbar {
+  display: none;
+}
+
+/* Números alineados en precios y contadores */
+.fw-bold {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Toast discreto (para reemplazar alert()) */
+.kleines-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tabbar-h) + 16px);
+  transform: translateX(-50%) translateY(12px);
+  background: #1f1f24;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1100;
+  transition:
+    opacity 0.2s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+}
+
+.kleines-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+html, body {
+  overflow-x: hidden;
+}
+
+.tab-bar {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+}
+
+body.with-chrome {
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 20px);
+}
+
+/* Entrada suave tipo "saltito" SOLO al cambiar de pestaña */
+.view-enter {
+  animation: viewPop 0.24s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+@keyframes viewPop {
+  0% {
+    opacity: 0.7;
+    transform: translateY(10px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Saltito táctil en botones, tabs y tarjetas tocables */
+.btn,
+.pos-tile,
+.tab-btn,
+.qty-pill button,
+.x10-badge,
+.pay-tab,
+[role="button"] {
+  transition:
+    transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.btn:active,
+.pos-tile:active,
+.x10-badge:active,
+.pay-tab:active,
+[role="button"]:active {
+  transform: scale(0.95);
+}
+
+.qty-pill button:active {
+  transform: scale(0.86);
+}
+
+/* Rebote sutil en el icono de la pestaña activa */
+.tab-btn.active .tab-icon {
+  animation: tabBounce 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes tabBounce {
+  0%   { transform: scale(0.85) translateY(2px); }
+  60%  { transform: scale(1.12) translateY(-2px); }
+  100% { transform: scale(1.06) translateY(-1px); }
+}
+
+/* Entrada suave hacia arriba para el Bottom Sheet (modales) */
+.modal-sheet {
+  animation: sheetUp 0.26s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(28px);
+    opacity: 0.85;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }

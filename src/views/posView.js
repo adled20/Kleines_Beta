@@ -1,6 +1,6 @@
 import { updateState } from '../core/state.js';
 import { openCheckoutModal } from '../components/checkoutModal.js';
-import { openLocationModal } from '../components/LocationModal.js';
+import { openLocationModal } from '../components/locationModal.js';
 
 
 const formatCOP = (n) => '$' + Number(n || 0).toLocaleString('es-CO');

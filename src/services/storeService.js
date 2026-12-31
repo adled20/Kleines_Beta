@@ -1,50 +1,74 @@
-import { SEED_ITEMS, SEED_DEBTORS } from '../data/seedData.js';
+import {
+  doc,
+  setDoc,
+  getDoc,
+  deleteDoc,
+  collection,
+  getDocs
+} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { db } from './firebaseConfig.js';
 
 const KEYS = {
-  user: 'kleines_beta_user',
-  items: 'kleines_beta_items',
-  debtors: 'kleines_beta_debtors',
-  sales: 'kleines_beta_sales'
+  items: 'kleines_items',
+  debtors: 'kleines_debtors',
+  sales: 'kleines_sales'
 };
 
-function readJSON(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-export function loadStoreData() {
-  const items = readJSON(KEYS.items, null) || [...SEED_ITEMS];
-  const debtors = readJSON(KEYS.debtors, null) || [...SEED_DEBTORS];
-  const sales = readJSON(KEYS.sales, []);
-  const user = readJSON(KEYS.user, null);
-
-  if (!localStorage.getItem(KEYS.items)) {
-    localStorage.setItem(KEYS.items, JSON.stringify(items));
-  }
-  if (!localStorage.getItem(KEYS.debtors)) {
-    localStorage.setItem(KEYS.debtors, JSON.stringify(debtors));
-  }
-
-  return { user, items, debtors, sales };
-}
-
-export function saveUser(user) {
-  if (user) localStorage.setItem(KEYS.user, JSON.stringify(user));
-  else localStorage.removeItem(KEYS.user);
-}
-
-export function saveItems(items) {
+// --- Guardado local inmediato (offline-first) ---
+export const saveItems = (items) => {
   localStorage.setItem(KEYS.items, JSON.stringify(items));
-}
+  syncCollection('items', items);
+};
 
-export function saveDebtors(debtors) {
+export const saveDebtors = (debtors) => {
   localStorage.setItem(KEYS.debtors, JSON.stringify(debtors));
+  syncCollection('debtors', debtors);
+};
+
+export const saveSales = (sales) => {
+  localStorage.setItem(KEYS.sales, JSON.stringify(sales));
+  syncCollection('sales', sales);
+};
+
+// --- Eliminar un producto de Firestore ---
+export async function deleteItemFromCloud(itemId) {
+  try {
+    await deleteDoc(doc(db, 'items', String(itemId)));
+  } catch (err) {
+    console.warn(`No se pudo eliminar "${itemId}" de Firestore:`, err.message);
+  }
 }
 
-export function saveSales(sales) {
-  localStorage.setItem(KEYS.sales, JSON.stringify(sales));
+// --- Sincronización en segundo plano hacia Firestore ---
+async function syncCollection(name, list) {
+  try {
+    await Promise.all(
+      list.map((entry) =>
+        setDoc(doc(db, name, String(entry.id)), entry, { merge: true })
+      )
+    );
+  } catch (err) {
+    console.warn(`No se pudo sincronizar "${name}" con Firestore (se mantiene en local):`, err.message);
+  }
+}
+
+// --- Cargar desde Firestore (si hay internet) ---
+export async function loadFromCloud(fallback = { items: [], debtors: [], sales: [] }) {
+  const result = { ...fallback };
+  try {
+    for (const key of ['items', 'debtors', 'sales']) {
+      const snap = await getDocs(collection(db, key));
+      if (!snap.empty) {
+        const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        result[key] = docs;
+        localStorage.setItem(KEYS[key], JSON.stringify(docs));
+      } else if (fallback[key]?.length) {
+        // Si Firestore está vacío la primera vez, sube los datos locales (seedData)
+        await syncCollection(key, fallback[key]);
+      }
+    }
+  } catch (err) {
+    console.warn('Cargando desde localStorage (sin conexión a Firestore):', err.message);
+  }
+  return result;
 }

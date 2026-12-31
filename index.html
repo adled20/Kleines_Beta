@@ -11,7 +11,7 @@
 />
 
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#6200EA" />
   <title>Kleines PWA</title>
   <link rel="manifest" href="./manifest.json" />
@@ -29,6 +29,23 @@
       </div>
     </div>
     <span id="network-badge" class="badge badge-online">● Online</span>
+    <button
+  id="btn-logout"
+  type="button"
+  class="btn btn-sm btn-outline-danger rounded-pill fw-bold d-none"
+  title="Cerrar sesión"
+>
+  <i class="bi bi-box-arrow-right"></i> Salir
+</button>
+<button
+  id="btn-staff"
+  type="button"
+  class="btn btn-sm btn-outline-primary rounded-pill fw-bold"
+  title="Trabajadores"
+>
+  <i class="bi bi-people"></i>
+</button>
+
   </header>
 
   <main id="app-view" class="app-main"></main>
