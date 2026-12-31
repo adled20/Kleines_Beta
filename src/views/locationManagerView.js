@@ -5,7 +5,15 @@ import {
   deleteLocationFromCloud
 } from '../services/storeService.js';
 
-const DEFAULT_ZONES = ['Naranja', 'Negro', 'Gaveta 2', 'Gaveta 3', 'Gaveta 4'];
+const DEFAULT_ZONES = [
+  'Naranja',
+  'Negro',
+  'Estante Izquierdo',
+  'Estante Derecho',
+  'Gaveta 2',
+  'Gaveta 3',
+  'Gaveta 4'
+];
 
 function normalizeZoneLabel(raw) {
   const val = String(raw || '').trim();
@@ -14,6 +22,20 @@ function normalizeZoneLabel(raw) {
 
   if (compact === 'orange') return 'Naranja';
   if (compact === 'black') return 'Negro';
+  if (
+    compact === 'estante_izq' ||
+    compact === 'estanteizq' ||
+    compact === 'estanteizquierdo'
+  ) {
+    return 'Estante Izquierdo';
+  }
+  if (
+    compact === 'estante_der' ||
+    compact === 'estanteder' ||
+    compact === 'estantederecho'
+  ) {
+    return 'Estante Derecho';
+  }
 
   // Convierte "gaveta2" / "Gaveta2" / "gaveta 2" -> "Gaveta 2"
   const gavetaMatch = compact.match(/^gaveta(\d+)$/);

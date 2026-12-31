@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kleines-beta-v3';
+const CACHE_NAME = 'kleines-beta-v5';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

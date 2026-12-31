@@ -1,8 +1,7 @@
 import { openLocationModal } from '../components/locationModal.js';
 import { updateState } from '../core/state.js';
 
-const ZONES = [
-  { id: 'all', label: 'Todos' },
+const DEFAULT_ZONES = [
   { id: 'orange', label: 'Naranja' },
   { id: 'black', label: 'Negro' },
   { id: 'estante_izq', label: 'Estante Izq' },
@@ -12,7 +11,29 @@ const ZONES = [
   { id: 'gaveta4', label: 'Gaveta 4', matchText: 'gaveta 4' }
 ];
 
+function getZones(state) {
+  const custom = Array.isArray(state.locations) ? state.locations : [];
+  const merged = [...DEFAULT_ZONES];
+
+  custom.forEach((z) => {
+    const label = typeof z === 'string' ? z.trim() : (z.label || z.name || z.id || '').trim();
+    const id = typeof z === 'string' ? label : (z.id || z.key || label);
+    if (!id) return;
+
+    const exists = merged.some(
+      (m) => m.id.toLowerCase() === id.toLowerCase() || m.label.toLowerCase() === label.toLowerCase()
+    );
+    if (!exists) {
+      merged.push({ id, label, matchText: label.toLowerCase() });
+    }
+  });
+
+  return [{ id: 'all', label: 'Todos' }, ...merged];
+}
+
+
 export function renderLocationsView(container, state) {
+  const ZONES = getZones(state);
   let activeZone = state.locFilterZone || 'all';
   const query = (state.locQuery || '').toLowerCase().trim();
 
@@ -21,15 +42,10 @@ export function renderLocationsView(container, state) {
     const zoneObj = ZONES.find((z) => z.id === activeZone);
 
     let matchZone = true;
-    if (
-      activeZone === 'orange' ||
-      activeZone === 'black' ||
-      activeZone === 'estante_izq' ||
-      activeZone === 'estante_der'
-    ) {
-      matchZone = it.zone === activeZone;
-    } else if (zoneObj?.matchText) {
-      matchZone = it.zone === activeZone || bodegaLower.includes(zoneObj.matchText);
+    if (activeZone !== 'all') {
+      matchZone =
+        it.zone === activeZone ||
+        (zoneObj?.matchText && bodegaLower.includes(zoneObj.matchText));
     }
 
     const matchQuery =
@@ -91,6 +107,8 @@ export function renderLocationsView(container, state) {
               .map((it) => {
                 const coord = it.row && it.col ? `F${it.row}·C${it.col}` : 'Sin coord.';
                 const hasBodega = Boolean(it.bodega);
+                const zoneLabel =
+                  ZONES.find((z) => z.id === it.zone)?.label || it.zone || 'Sin zona';
 
                 return `
                   <div
@@ -103,7 +121,7 @@ export function renderLocationsView(container, state) {
                       <div class="flex-grow-1" style="min-width: 0;">
                         <div class="fw-bold text-truncate">${it.name}</div>
                         <div class="small text-muted text-truncate">
-                          <i class="bi bi-geo-alt me-1"></i>${it.zone || 'Sin zona'} · ${coord}
+                          <i class="bi bi-geo-alt me-1"></i>${zoneLabel} · ${coord}
                         </div>
                         ${
                           hasBodega

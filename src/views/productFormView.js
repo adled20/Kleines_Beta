@@ -1,12 +1,44 @@
 import { state, updateState } from '../core/state.js';
 import { saveItems, deleteItemFromCloud } from '../services/storeService.js';
 
+const DEFAULT_ZONES = [
+  { id: 'orange', label: 'Cajón Naranja' },
+  { id: 'black', label: 'Cajón Negro' },
+  { id: 'estante_izq', label: 'Estante Izquierdo' },
+  { id: 'estante_der', label: 'Estante Derecho' },
+  { id: 'gaveta2', label: 'Gaveta 2' },
+  { id: 'gaveta3', label: 'Gaveta 3' },
+  { id: 'gaveta4', label: 'Gaveta 4' }
+];
+
+function getFormZones(currentState) {
+  const custom = Array.isArray(currentState.locations) ? currentState.locations : [];
+  const merged = [...DEFAULT_ZONES];
+
+  custom.forEach((z) => {
+    const label = typeof z === 'string' ? z.trim() : (z.label || z.name || z.id || '').trim();
+    const id = typeof z === 'string' ? label : (z.id || z.key || label);
+    if (!id) return;
+
+    const exists = merged.some(
+      (m) => m.id.toLowerCase() === id.toLowerCase() || m.label.toLowerCase() === label.toLowerCase()
+    );
+    if (!exists) {
+      merged.push({ id, label });
+    }
+  });
+
+  return merged;
+}
+
+
 export function renderProductFormView(container, currentState) {
   const editingId = currentState.editingProductId || null;
   const item = editingId
     ? currentState.items.find((x) => x.id === editingId) || null
     : null;
   const isEdit = Boolean(item);
+  const zones = getFormZones(currentState);
 
   container.innerHTML = `
     <div class="d-flex align-items-center gap-2 mb-3">
@@ -75,20 +107,24 @@ export function renderProductFormView(container, currentState) {
           <div class="col-12 col-sm-6">
             <label class="form-label small fw-bold text-muted mb-1">Zona principal</label>
             <select id="pf-zone" class="form-select rounded-3">
-              <option value="orange" ${item?.zone === 'orange' ? 'selected' : ''}>Cajón Naranja</option>
-              <option value="black" ${item?.zone === 'black' ? 'selected' : ''}>Cajón Negro</option>
-              <option value="gaveta2" ${item?.zone === 'gaveta2' ? 'selected' : ''}>Gaveta 2</option>
-              <option value="gaveta3" ${item?.zone === 'gaveta3' ? 'selected' : ''}>Gaveta 3</option>
-              <option value="gaveta4" ${item?.zone === 'gaveta4' ? 'selected' : ''}>Gaveta 4</option>
+              ${zones
+                .map(
+                  (z) =>
+                    `<option value="${z.id}" ${item?.zone === z.id ? 'selected' : ''}>${z.label}</option>`
+                )
+                .join('')}
             </select>
           </div>
           <div class="col-12 col-sm-6">
             <label class="form-label small fw-bold text-muted mb-1">También en (bodega)</label>
             <select id="pf-bodega" class="form-select rounded-3">
               <option value="" ${!item?.bodega ? 'selected' : ''}>Ninguna</option>
-              <option value="Gaveta 2" ${item?.bodega === 'Gaveta 2' ? 'selected' : ''}>Gaveta 2</option>
-              <option value="Gaveta 3" ${item?.bodega === 'Gaveta 3' ? 'selected' : ''}>Gaveta 3</option>
-              <option value="Gaveta 4" ${item?.bodega === 'Gaveta 4' ? 'selected' : ''}>Gaveta 4</option>
+              ${zones
+                .map(
+                  (z) =>
+                    `<option value="${z.label}" ${item?.bodega === z.label ? 'selected' : ''}>${z.label}</option>`
+                )
+                .join('')}
             </select>
           </div>
         </div>
@@ -242,5 +278,3 @@ export function renderProductFormView(container, currentState) {
     });
   });
 }
-
-
