@@ -16,6 +16,30 @@ function updateNetworkBadge() {
   }
 }
 
+async function checkAppUpdate() {
+  if (!navigator.onLine) return;
+  try {
+    const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const { version } = await res.json();
+    const current = localStorage.getItem('app_version');
+
+    if (current && current !== version) {
+      localStorage.setItem('app_version', version);
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      window.location.reload();
+      return;
+    }
+
+    if (!current) localStorage.setItem('app_version', version);
+  } catch (e) {
+    // Sin conexión o version.json aún no desplegado
+  }
+}
+
 function init() {
   const container = document.getElementById('app-view');
 
@@ -93,6 +117,7 @@ function init() {
   window.addEventListener('online', () => {
     updateNetworkBadge();
     updateState({ isOnline: true });
+    checkAppUpdate();
   });
   window.addEventListener('offline', () => {
     updateNetworkBadge();
@@ -100,12 +125,33 @@ function init() {
   });
   updateNetworkBadge();
 
+  // Auto-actualización de la PWA en todos los teléfonos
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch((err) => {
-      console.warn('No se pudo registrar sw.js:', err);
+    let refreshing = false;
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
     });
+
+    navigator.serviceWorker
+      .register('./sw.js')
+      .then((reg) => {
+        reg.update();
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            reg.update();
+            checkAppUpdate();
+          }
+        });
+      })
+      .catch((err) => {
+        console.warn('No se pudo registrar sw.js:', err);
+      });
   }
+
+  checkAppUpdate();
 }
 
 init();
-
