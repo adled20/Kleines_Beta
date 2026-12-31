@@ -19,7 +19,8 @@ export async function registerWithEmail(name, email, password) {
   return cred;
 }
 
-export function logoutUser() {
+export async function logoutUser() {
+  localStorage.clear(); // o usa localStorage.removeItem('tu_clave_de_items') si quieres conservar otros ajustes
   return signOut(auth);
 }
 
