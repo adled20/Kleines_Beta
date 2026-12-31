@@ -5,6 +5,8 @@ const ZONES = [
   { id: 'all', label: 'Todos' },
   { id: 'orange', label: 'Naranja' },
   { id: 'black', label: 'Negro' },
+  { id: 'estante_izq', label: 'Estante Izq' },
+  { id: 'estante_der', label: 'Estante Der' },
   { id: 'gaveta2', label: 'Gaveta 2', matchText: 'gaveta 2' },
   { id: 'gaveta3', label: 'Gaveta 3', matchText: 'gaveta 3' },
   { id: 'gaveta4', label: 'Gaveta 4', matchText: 'gaveta 4' }
@@ -19,7 +21,12 @@ export function renderLocationsView(container, state) {
     const zoneObj = ZONES.find((z) => z.id === activeZone);
 
     let matchZone = true;
-    if (activeZone === 'orange' || activeZone === 'black') {
+    if (
+      activeZone === 'orange' ||
+      activeZone === 'black' ||
+      activeZone === 'estante_izq' ||
+      activeZone === 'estante_der'
+    ) {
       matchZone = it.zone === activeZone;
     } else if (zoneObj?.matchText) {
       matchZone = it.zone === activeZone || bodegaLower.includes(zoneObj.matchText);
@@ -53,7 +60,7 @@ export function renderLocationsView(container, state) {
       </button>
     </div>
 
-    <div class="d-flex gap-2 overflow-auto pb-2 mb-2">
+    <div class="d-flex gap-2 overflow-auto pb-2 mb-2 align-items-center">
       ${ZONES.map(
         (z) => `
           <button
@@ -67,6 +74,14 @@ export function renderLocationsView(container, state) {
         `
       ).join('')}
     </div>
+
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-primary w-100 rounded-4 fw-bold py-2 mb-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
+      id="btn-manage-locations"
+    >
+      <i class="bi bi-sliders"></i> Gestionar zonas
+    </button>
 
     <div class="d-flex flex-column gap-2">
       ${
@@ -100,7 +115,7 @@ export function renderLocationsView(container, state) {
                         <span class="badge rounded-pill bg-light text-dark border">${it.stock ?? 0} uds</span>
                         <button
                           type="button"
-                          class="btn btn-sm btn-light border rounded-circle d-flex align-items-center justify-content-center"
+                          class="btn btn-sm btn-light border rounded-3 d-flex align-items-center justify-content-center"
                           style="width: 32px; height: 32px;"
                           data-edit-product="${it.id}"
                           title="Editar producto"
@@ -132,6 +147,10 @@ export function renderLocationsView(container, state) {
       activeView: 'productForm',
       editingProductId: null
     });
+  });
+
+  container.querySelector('#btn-manage-locations')?.addEventListener('click', () => {
+    updateState({ activeView: 'locationManager' });
   });
 
   container.querySelectorAll('[data-zone]').forEach((btn) => {

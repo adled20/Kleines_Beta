@@ -1,15 +1,76 @@
 import { state, updateState } from '../core/state.js';
 
 const ZONE_LABELS = {
- orange: { label: 'Cajón Naranja', color: 'var(--orange)', bg: 'var(--orange-bg)' },
+  orange: { label: 'Cajón Naranja', color: 'var(--orange)', bg: 'var(--orange-bg)' },
   black: { label: 'Cajón Negro', color: '#0F172A', bg: '#E2E8F0' },
   gaveta2: { label: 'Gaveta 2 (Exclusivo)', color: 'var(--purple)', bg: 'var(--purple-light)' },
   gaveta3: { label: 'Gaveta 3 (Bodega)', color: '#0F766E', bg: '#CCFBF1' },
-  gaveta4: { label: 'Gaveta 4 (Bodega)', color: '#B45309', bg: '#FEF3C7' }
+  gaveta4: { label: 'Gaveta 4 (Bodega)', color: '#B45309', bg: '#FEF3C7' },
+  estante_izq: { label: 'Estante Izquierdo', color: '#4338CA', bg: '#E0E7FF' },
+  estante_der: { label: 'Estante Derecho', color: '#4338CA', bg: '#E0E7FF' }
 };
 
+function buildShelfGrid(item) {
+  const isLeft = item.zone === 'estante_izq' || item.col === 1;
+  const isRight = item.zone === 'estante_der' || item.col === 2;
+  const targetRow = Number(item.row) || 0;
+  const rows = [1, 2, 3, 4, 5, 6, 7, 8];
+
+  return `
+    <div class="mt-3">
+      <div class="small fw-bold text-muted mb-1">MAPA RÁPIDO (Estante Blanco)</div>
+      <div class="d-grid gap-1 mb-1 text-center" style="grid-template-columns: 32px 1fr 1fr; font-size: 0.65rem; font-weight: 800; color: var(--text-muted);">
+        <div></div>
+        <div>IZQ</div>
+        <div>DER</div>
+      </div>
+      <div class="d-flex flex-column gap-1">
+        ${rows
+          .map((r) => {
+            const activeLeft = isLeft && targetRow === r;
+            const activeRight = isRight && targetRow === r;
+            return `
+              <div class="d-grid gap-1 align-items-center" style="grid-template-columns: 32px 1fr 1fr;">
+                <div class="text-center" style="font-size: 0.65rem; font-weight: 800; color: var(--text-muted);">F${r}</div>
+                <div style="
+                  height: 24px;
+                  border-radius: 6px;
+                  border: 1px solid ${activeLeft ? 'var(--purple)' : 'var(--border)'};
+                  background: ${activeLeft ? 'var(--purple)' : '#F8FAFC'};
+                  color: ${activeLeft ? '#fff' : 'var(--text-muted)'};
+                  font-size: 0.62rem;
+                  font-weight: 800;
+                  display: grid;
+                  place-items: center;
+                ">
+                  ${activeLeft ? `F${r}·IZQ` : ''}
+                </div>
+                <div style="
+                  height: 24px;
+                  border-radius: 6px;
+                  border: 1px solid ${activeRight ? 'var(--purple)' : 'var(--border)'};
+                  background: ${activeRight ? 'var(--purple)' : '#F8FAFC'};
+                  color: ${activeRight ? '#fff' : 'var(--text-muted)'};
+                  font-size: 0.62rem;
+                  font-weight: 800;
+                  display: grid;
+                  place-items: center;
+                ">
+                  ${activeRight ? `F${r}·DER` : ''}
+                </div>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    </div>
+  `;
+}
 
 function buildMiniGrid(item) {
+  if (item.zone === 'estante_izq' || item.zone === 'estante_der') {
+    return buildShelfGrid(item);
+  }
   if (item.zone !== 'orange' && item.zone !== 'black') return '';
 
   const isOrangeSmall = item.zone === 'orange' && item.size === 'small';
@@ -91,10 +152,10 @@ export function openLocationModal(item) {
         ${buildMiniGrid(item)}
 
         <div class="d-flex gap-2 mt-4">
-          <button id="loc-add-cart" type="button" class="btn btn-lg fw-bold text-white flex-fill rounded-4" style="background:var(--purple);">
+          <button id="loc-add-cart" type="button" class="btn btn-lg fw-bold text-white flex-fill rounded-3" style="background:var(--purple);">
             <i class="bi bi-cart-plus me-1"></i>Agregar al carrito
           </button>
-          <button id="loc-done" type="button" class="btn btn-lg fw-bold rounded-4" style="background:#E2E8F0; color:var(--text);">
+          <button id="loc-done" type="button" class="btn btn-lg fw-bold rounded-3" style="background:#E2E8F0; color:var(--text);">
             Cerrar
           </button>
         </div>

@@ -7,6 +7,7 @@ import { renderCashView } from '../views/cashView.js';
 import { renderOrdersView } from '../views/ordersView.js';
 import { renderProductFormView } from '../views/productFormView.js';
 import { renderStaffView } from '../views/staffView.js';
+import { renderLocationManagerView } from '../views/locationManagerView.js';
 
 let lastView = null;
 
@@ -17,8 +18,10 @@ const viewMap = {
   cash: renderCashView,
   orders: renderOrdersView,
   productForm: renderProductFormView,
-  staff: renderStaffView
+  staff: renderStaffView,
+  locationManager: renderLocationManagerView
 };
+
 
 export function navigateTo(viewName) {
   if (!viewMap[viewName]) return;
