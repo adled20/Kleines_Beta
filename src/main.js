@@ -46,6 +46,9 @@ function init() {
       staffBtn?.classList.add('d-none');
       updateState({
         user: null,
+        items: [],
+        debtors: [],
+        sales: [],
         activeView: 'auth',
         isOnline: navigator.onLine
       });
@@ -62,9 +65,9 @@ function init() {
     };
 
     const cloudData = await loadFromCloud({
-      items: state.items || [],
-      debtors: state.debtors || [],
-      sales: state.sales || []
+      items: [],
+      debtors: [],
+      sales: []
     });
 
     updateState({
@@ -75,6 +78,16 @@ function init() {
       activeView: state.activeView === 'auth' ? 'pos' : state.activeView,
       isOnline: navigator.onLine
     });
+  });
+
+  // Rebote táctil inmediato en toques rápidos (móvil y PC)
+  document.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest('.btn, .pos-tile, .tab-btn, .qty-pill button, .x10-badge, .pay-tab, [role="button"], .card[data-open-loc]');
+    if (!el || el.disabled) return;
+
+    el.classList.remove('tap-pop');
+    void el.offsetWidth; // Reinicia la animación si tocan muy rápido varias veces
+    el.classList.add('tap-pop');
   });
 
   window.addEventListener('online', () => {
@@ -95,3 +108,4 @@ function init() {
 }
 
 init();
+

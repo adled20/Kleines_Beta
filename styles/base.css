@@ -9,6 +9,7 @@ html, body {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
 body {
@@ -20,7 +21,7 @@ body {
 
 body.with-chrome {
   padding-top: var(--header-h);
-  padding-bottom: calc(var(--tabbar-h) + 20px);
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 20px);
 }
 
 .hidden {
@@ -89,14 +90,12 @@ body.with-chrome {
   color: #92400E;
 }
 
-/* Contenedor principal con entrada suave */
+/* Contenedor principal */
 .app-main {
   max-width: 680px;
   margin: 0 auto;
   padding: 14px;
 }
-
-
 
 /* Barra de navegación inferior */
 .tab-bar {
@@ -104,7 +103,8 @@ body.with-chrome {
   bottom: 0;
   left: 0;
   right: 0;
-  height: var(--tabbar-h);
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--surface);
   border-top: 1px solid var(--border);
   display: grid;
@@ -126,13 +126,6 @@ body.with-chrome {
   font-weight: 700;
   cursor: pointer;
   user-select: none;
-  transition:
-    color 0.18s ease,
-    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.tab-btn:active {
-  transform: scale(0.92);
 }
 
 .tab-btn.active {
@@ -140,7 +133,7 @@ body.with-chrome {
 }
 
 .tab-btn.active .tab-icon {
-  transform: translateY(-1px) scale(1.06);
+  animation: tabBounce 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .tab-icon {
@@ -148,31 +141,86 @@ body.with-chrome {
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Micro-interacciones táctiles para botones y tarjetas */
+@keyframes tabBounce {
+  0%   { transform: scale(0.85) translateY(2px); }
+  60%  { transform: scale(1.12) translateY(-2px); }
+  100% { transform: scale(1.06) translateY(-1px); }
+}
+
+/* Entrada suave tipo "saltito" SOLO al cambiar de pestaña */
+.view-enter {
+  animation: viewPop 0.24s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+@keyframes viewPop {
+  0% {
+    opacity: 0.7;
+    transform: translateY(10px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Micro-interacciones táctiles para botones, tabs y tarjetas */
 .btn,
+.pos-tile,
+.tab-btn,
+.qty-pill button,
+.x10-badge,
+.pay-tab,
 [role="button"],
 .card[data-open-loc] {
   user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition:
-    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.12s ease,
     background-color 0.18s ease,
-    box-shadow 0.18s ease,
-    opacity 0.18s ease;
+    box-shadow 0.12s ease,
+    opacity 0.18s ease !important;
 }
 
 .btn:active,
+.pos-tile:active,
+.x10-badge:active,
+.pay-tab:active,
 [role="button"]:active,
 .card[data-open-loc]:active {
-  transform: scale(0.97);
+  transform: scale(0.95) !important;
+  filter: brightness(0.94);
+}
+
+.tab-btn:active {
+  transform: scale(0.9) !important;
+}
+
+.qty-pill button:active {
+  transform: scale(0.86) !important;
+  background-color: #f1f5f9 !important;
 }
 
 .btn.rounded-circle:active {
-  transform: scale(0.91);
+  transform: scale(0.91) !important;
 }
 
 .btn:disabled {
   opacity: 0.65;
-  transform: none;
+  transform: none !important;
+}
+
+/* Rebote para toques rápidos (activado desde main.js) */
+@keyframes tapPop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(0.92); filter: brightness(0.93); }
+  75%  { transform: scale(1.03); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+.tap-pop {
+  animation: tapPop 0.24s cubic-bezier(0.22, 1.35, 0.36, 1) !important;
 }
 
 /* Tarjetas e inputs más limpios */
@@ -206,7 +254,7 @@ body.with-chrome {
   font-variant-numeric: tabular-nums;
 }
 
-/* Toast discreto (para reemplazar alert()) */
+/* Toast discreto */
 .kleines-toast {
   position: fixed;
   left: 50%;
@@ -231,86 +279,4 @@ body.with-chrome {
 .kleines-toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
-}
-html, body {
-  overflow-x: hidden;
-}
-
-.tab-bar {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
-}
-
-body.with-chrome {
-  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 20px);
-}
-
-/* Entrada suave tipo "saltito" SOLO al cambiar de pestaña */
-.view-enter {
-  animation: viewPop 0.24s cubic-bezier(0.22, 1.35, 0.36, 1);
-}
-
-@keyframes viewPop {
-  0% {
-    opacity: 0.7;
-    transform: translateY(10px) scale(0.99);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* Saltito táctil en botones, tabs y tarjetas tocables */
-.btn,
-.pos-tile,
-.tab-btn,
-.qty-pill button,
-.x10-badge,
-.pay-tab,
-[role="button"] {
-  transition:
-    transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
-}
-
-.btn:active,
-.pos-tile:active,
-.x10-badge:active,
-.pay-tab:active,
-[role="button"]:active {
-  transform: scale(0.95);
-}
-
-.qty-pill button:active {
-  transform: scale(0.86);
-}
-
-/* Rebote sutil en el icono de la pestaña activa */
-.tab-btn.active .tab-icon {
-  animation: tabBounce 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes tabBounce {
-  0%   { transform: scale(0.85) translateY(2px); }
-  60%  { transform: scale(1.12) translateY(-2px); }
-  100% { transform: scale(1.06) translateY(-1px); }
-}
-
-/* Entrada suave hacia arriba para el Bottom Sheet (modales) */
-.modal-sheet {
-  animation: sheetUp 0.26s cubic-bezier(0.22, 1.2, 0.36, 1);
-}
-
-@keyframes sheetUp {
-  from {
-    transform: translateY(28px);
-    opacity: 0.85;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
 }
